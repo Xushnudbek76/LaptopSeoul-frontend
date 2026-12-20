@@ -20,6 +20,7 @@ import MemberService from "../../services/MemberService";
 import { MemberType } from "../../../lib/enums/member.enum";
 import { toast } from "sonner";
 import { useGlobals } from "../hooks/useGlobals";
+import { useShop } from "../shop/ShopContext";
 
 const memberService = new MemberService();
 
@@ -36,6 +37,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const { setAuthMember } = useGlobals();
+  const { t } = useShop();
   const [loginInput, setLoginInput] = useState<LoginInput>({
     memberNick: "",
     memberPassword: "",
@@ -53,12 +55,12 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
     setLoading(true);
     try {
       const result = await memberService.login(loginInput);
-      toast.success("Logged in successfully!");
+      toast.success(t("auth.loggedIn"));
       handleLoginClose();
       setAuthMember(result);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
-      toast.error(error?.response?.data?.message ?? "Login failed.");
+      toast.error(error?.response?.data?.message ?? t("auth.loginFailed"));
     } finally {
       setLoading(false);
     }
@@ -69,12 +71,12 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
     setLoading(true);
     try {
       const result = await memberService.signup(signupInput);
-      toast.success("Signup successful! Welcome to X-Laptop.");
+      toast.success(t("auth.signedUp"));
       handleSignupClose();
       setAuthMember(result);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
-      toast.error(error?.response?.data?.message ?? "Signup failed.");
+      toast.error(error?.response?.data?.message ?? t("auth.signupFailed"));
     } finally {
       setLoading(false);
     }
@@ -93,10 +95,10 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
           <Box className="auth-modal__panel">
             <div className="auth-modal__header">
               <div>
-                <div className="auth-modal__title">Welcome back</div>
-                <div className="auth-modal__subtitle">Sign in to your account</div>
+                <div className="auth-modal__title">{t("auth.welcome")}</div>
+                <div className="auth-modal__subtitle">{t("auth.signInSub")}</div>
               </div>
-              <IconButton onClick={handleLoginClose} className="auth-modal__close">
+              <IconButton onClick={handleLoginClose} className="auth-modal__close" aria-label={t("auth.close")}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </div>
@@ -104,7 +106,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
             <div className="auth-modal__fields">
               <TextField
                 fullWidth
-                label="Username"
+                label={t("auth.username")}
                 variant="outlined"
                 value={loginInput.memberNick}
                 onChange={(e) => setLoginInput({ ...loginInput, memberNick: e.target.value })}
@@ -112,7 +114,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
               />
               <TextField
                 fullWidth
-                label="Password"
+                label={t("auth.password")}
                 variant="outlined"
                 type={showPassword ? "text" : "password"}
                 value={loginInput.memberPassword}
@@ -125,6 +127,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
                       <IconButton
                         onClick={() => setShowPassword(!showPassword)}
                         className="auth-modal__visibility"
+                        aria-label={t("auth.showPassword")}
                       >
                         {showPassword ? (
                           <VisibilityOffIcon fontSize="small" />
@@ -153,7 +156,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
                 }
                 className="auth-modal__submit"
               >
-                Sign In
+                {t("auth.signIn")}
               </Button>
             </div>
           </Box>
@@ -171,10 +174,10 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
           <Box className="auth-modal__panel">
             <div className="auth-modal__header">
               <div>
-                <div className="auth-modal__title">Create account</div>
-                <div className="auth-modal__subtitle">Join X-Laptop today</div>
+                <div className="auth-modal__title">{t("auth.create")}</div>
+                <div className="auth-modal__subtitle">{t("auth.createSub")}</div>
               </div>
-              <IconButton onClick={handleSignupClose} className="auth-modal__close">
+              <IconButton onClick={handleSignupClose} className="auth-modal__close" aria-label={t("auth.close")}>
                 <CloseIcon fontSize="small" />
               </IconButton>
             </div>
@@ -182,7 +185,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
             <div className="auth-modal__fields">
               <TextField
                 fullWidth
-                label="Username"
+                label={t("auth.username")}
                 variant="outlined"
                 value={signupInput.memberNick}
                 onChange={(e) => setSignupInput({ ...signupInput, memberNick: e.target.value })}
@@ -190,7 +193,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
               />
               <TextField
                 fullWidth
-                label="Phone Number"
+                label={t("auth.phone")}
                 variant="outlined"
                 value={signupInput.memberPhone}
                 onChange={(e) => setSignupInput({ ...signupInput, memberPhone: e.target.value })}
@@ -198,7 +201,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
               />
               <TextField
                 fullWidth
-                label="Password"
+                label={t("auth.password")}
                 variant="outlined"
                 type={showPassword ? "text" : "password"}
                 value={signupInput.memberPassword}
@@ -211,6 +214,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
                       <IconButton
                         onClick={() => setShowPassword(!showPassword)}
                         className="auth-modal__visibility"
+                        aria-label={t("auth.showPassword")}
                       >
                         {showPassword ? (
                           <VisibilityOffIcon fontSize="small" />
@@ -239,7 +243,7 @@ export default function AuthenticationModal(props: AuthenticationModalProps) {
                 }
                 className="auth-modal__submit"
               >
-                Sign Up
+                {t("auth.signUp")}
               </Button>
             </div>
           </Box>

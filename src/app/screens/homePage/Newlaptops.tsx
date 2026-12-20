@@ -1,107 +1,95 @@
-import { Box, Container, Typography, IconButton } from "@mui/material";
-import VisibilityIcon from "@mui/icons-material/Visibility";
-import BoltIcon from "@mui/icons-material/Bolt";
-import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { createSelector } from "@reduxjs/toolkit";
-import { retrieveNewLaptops } from "./selector";
 import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { retrieveNewLaptops } from "./selector";
 import type { Item } from "../../../lib/types/item";
 import { resolveAssetUrl } from "../../../lib/config";
 import type { CartItem } from "../../../lib/types/cart";
-import { useNavigate } from "react-router-dom";
+import type { TKey } from "../../../lib/i18n";
+import { specLine } from "./laptopFormat";
+import { useShop } from "../../components/shop/ShopContext";
+import CardActions from "../../components/shop/CardActions";
+import { fallbackImage } from "../../../lib/fallbackImage";
 
-const NewLaptopsRetriever = createSelector(retrieveNewLaptops, (newLaptops) => ({ newLaptops }));
-
-interface NewLaptopCardProps {
-  laptop: Item;
-  handleAddToCart: (item: CartItem) => void;
-}
-
-function NewLaptopCard({ laptop, handleAddToCart }: NewLaptopCardProps) {
-  const image = resolveAssetUrl(laptop.laptopImages[0]);
-  const navigate = useNavigate();
-  const conditionClass =
-    laptop.laptopCondition === "NEW"
-      ? "home-laptop-card__rating home-laptop-card__rating--status home-laptop-card__rating--new"
-      : "home-laptop-card__rating home-laptop-card__rating--status home-laptop-card__rating--used";
-
-  return (
-    <div className="home-laptop-card" onClick={() => navigate(`/laptops/${laptop._id}`)}>
-      <div className="home-laptop-card__visual">
-        <img src={image} alt={laptop.laptopName} className="home-laptop-card__image" />
-        <div className="home-laptop-card__overlay" />
-
-        <div className="home-laptop-card__badge">{laptop.laptopCategory}</div>
-        <div className={conditionClass}>{laptop.laptopCondition}</div>
-
-        <div className="home-laptop-card__visual-footer">
-          <Typography className="home-laptop-card__price">
-            ${laptop.laptopPrice.toLocaleString()}
-          </Typography>
-          <div className="home-laptop-card__views">
-            <Typography className="home-laptop-card__views-text">{laptop.laptopViews}</Typography>
-            <VisibilityIcon className="home-laptop-card__views-icon" />
-          </div>
-        </div>
-      </div>
-
-      <div className="home-laptop-card__body">
-        <div className="home-laptop-card__copy">
-          <div className="home-laptop-card__header-row">
-            <Typography className="home-laptop-card__name">{laptop.laptopName}</Typography>
-            <div className="home-laptop-card__brand-tag">{laptop.laptopBrand}</div>
-          </div>
-          <div className="home-laptop-card__specs">
-            <BoltIcon />
-            <Typography component="span">
-              {laptop.laptopCpu} · {laptop.laptopRam} GB · {laptop.laptopStorage} GB
-            </Typography>
-          </div>
-        </div>
-
-        <IconButton
-          size="small"
-          onClick={(event) => {
-            event.stopPropagation();
-            handleAddToCart({ ...laptop, quantity: 1 });
-          }}
-          className="home-laptop-card__action"
-        >
-          <ShoppingCartOutlinedIcon />
-        </IconButton>
-      </div>
-    </div>
-  );
-}
+const newLaptopsRetriever = createSelector(retrieveNewLaptops, (newLaptops) => ({ newLaptops }));
 
 interface NewLaptopsProps {
   handleAddToCart: (item: CartItem) => void;
 }
 
-export default function NewLaptops(props: NewLaptopsProps) {
-  const { newLaptops } = useSelector(NewLaptopsRetriever);
-  const { handleAddToCart } = props;
+export default function NewLaptops({ handleAddToCart }: NewLaptopsProps) {
+  const { newLaptops } = useSelector(newLaptopsRetriever);
+  const navigate = useNavigate();
+  const { t, price } = useShop();
 
   return (
-    <section className="new-laptops">
-      <Container maxWidth="lg" className="home-section__container">
-        <div className="home-section__header">
-          <Typography className="home-section__kicker">Just Arrived</Typography>
-          <Typography className="home-section__title">New Laptops</Typography>
+    <section id="new-laptops" aria-labelledby="new-laptops-heading" className="xl-section">
+      <div className="xl-container xl-section__inner">
+        <div className="xl-section__head">
+          <div>
+            <h2 id="new-laptops-heading" className="xl-section__title">
+              {t("home.new.title")}
+            </h2>
+            <p className="xl-section__sub">{t("home.new.sub")}</p>
+          </div>
+          <button type="button" className="xl-link xl-link--btn" onClick={() => navigate("/laptops")}>
+            {t("home.new.all")} <ArrowForwardIcon fontSize="small" />
+          </button>
         </div>
 
-        {newLaptops.length !== 0 ? (
-          <div className="home-laptop-grid">
+        {newLaptops.length === 0 ? (
+          <div className="xl-empty">{t("product.noneFound")}</div>
+        ) : (
+          <div className="xl-grid xl-grid--2">
             {newLaptops.map((laptop: Item) => (
-              <div key={laptop._id} className="home-laptop-grid__item">
-                <NewLaptopCard laptop={laptop} handleAddToCart={handleAddToCart} />
-              </div>
+              <article key={laptop._id} className="xl-wide-card">
+                <div className="xl-wide-card__media-wrap">
+                  <button
+                    type="button"
+                    className="xl-wide-card__media"
+                    onClick={() => navigate(`/laptops/${laptop._id}`)}
+                    aria-label={t("product.view", { name: laptop.laptopName })}
+                  >
+                    <img onError={fallbackImage} src={resolveAssetUrl(laptop.laptopImages[0])} alt={laptop.laptopName} />
+                  </button>
+                  <CardActions item={laptop} className="xl-card-actions--overlay" />
+                </div>
+                <div className="xl-wide-card__body">
+                  <div className="xl-wide-card__copy">
+                    <div className="xl-product__meta">
+                      <span className="xl-kicker">
+                        {laptop.laptopCondition === "NEW"
+                          ? t("home.new.badge")
+                          : t(`condition.${laptop.laptopCondition}` as TKey)}
+                      </span>
+                      <span className="xl-mono xl-strong">{price(laptop.laptopPrice)}</span>
+                    </div>
+                    <h3
+                      className="xl-product__name"
+                      onClick={() => navigate(`/laptops/${laptop._id}`)}
+                    >
+                      {laptop.laptopName}
+                    </h3>
+                    <p className="xl-mono xl-muted">{specLine(laptop)}</p>
+                    {laptop.laptopDesc && <p className="xl-product__desc">{laptop.laptopDesc}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    className="xl-btn xl-btn--dark xl-btn--block"
+                    disabled={laptop.laptopLeftCount === 0}
+                    onClick={() => handleAddToCart({ ...laptop, quantity: 1 })}
+                  >
+                    <AddShoppingCartIcon fontSize="small" />
+                    {laptop.laptopLeftCount === 0 ? t("product.outOfStock") : t("product.addToCart")}
+                  </button>
+                </div>
+              </article>
             ))}
           </div>
-        ) : (
-          <Box className="home-section__empty">No new laptops available</Box>
         )}
-      </Container>
+      </div>
     </section>
   );
 }

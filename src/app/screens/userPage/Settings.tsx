@@ -6,10 +6,12 @@ import { useGlobals } from "../../components/hooks/useGlobals";
 import type { MemberUpdateInput } from "../../../lib/types/member";
 import MemberService from "../../services/MemberService";
 import { resolveAssetUrl } from "../../../lib/config";
+import { useShop } from "../../components/shop/ShopContext";
 
 export function Settings() {
   const { authMember, setAuthMember } = useGlobals();
   const [loading, setLoading] = useState(false);
+  const { t } = useShop();
   const [image, setImage] = useState<string>(
     authMember?.memberImage ? resolveAssetUrl(authMember.memberImage) : "/icons/default-user.svg"
   );
@@ -26,7 +28,7 @@ export function Settings() {
     if (!file) return;
     const validTypes = ["image/jpg", "image/jpeg", "image/png"];
     if (!validTypes.includes(file.type)) {
-      toast.error("Only JPG, JPEG, PNG formats allowed.");
+      toast.error(t("member.imageType"));
       return;
     }
     setMemberUpdateInput((prev) => ({ ...prev, memberImage: file as unknown as string }));
@@ -36,11 +38,11 @@ export function Settings() {
   const handleSubmit = async () => {
     try {
       if (!authMember) {
-        toast.error("Please login first.");
+        toast.error(t("common.loginFirst"));
         return;
       }
       if (!memberUpdateInput.memberNick || !memberUpdateInput.memberPhone) {
-        toast.error("Username and phone are required.");
+        toast.error(t("member.required"));
         return;
       }
       setLoading(true);
@@ -48,10 +50,10 @@ export function Settings() {
       const result = await memberService.updateMember(memberUpdateInput);
       setAuthMember(result);
       if (result.memberImage) setImage(resolveAssetUrl(result.memberImage));
-      toast.success("Profile updated successfully!");
+      toast.success(t("member.saved"));
     } catch (error) {
       console.log(error);
-      toast.error("Failed to update profile.");
+      toast.error(t("member.saveFailed"));
     } finally {
       setLoading(false);
     }
@@ -62,15 +64,15 @@ export function Settings() {
       <div className="user-settings__avatar-row">
         <Avatar src={image} className="user-settings__avatar" />
         <div>
-          <Typography className="user-settings__avatar-title">Profile Photo</Typography>
-          <Typography className="user-settings__avatar-copy">JPG, JPEG, PNG formats only</Typography>
+          <Typography className="user-settings__avatar-title">{t("member.photo")}</Typography>
+          <Typography className="user-settings__avatar-copy">{t("member.photoHint")}</Typography>
           <Button
             component="label"
             size="small"
             startIcon={<CloudUploadIcon fontSize="small" />}
             className="user-settings__upload"
           >
-            Upload Image
+            {t("member.upload")}
             <input type="file" hidden accept="image/*" onChange={handleImageViewer} />
           </Button>
         </div>
@@ -78,7 +80,7 @@ export function Settings() {
 
       <TextField
         fullWidth
-        label="Username"
+        label={t("member.nick")}
         variant="outlined"
         value={memberUpdateInput.memberNick}
         onChange={(e) => setMemberUpdateInput((prev) => ({ ...prev, memberNick: e.target.value }))}
@@ -88,7 +90,7 @@ export function Settings() {
       <div className="user-settings__row">
         <TextField
           fullWidth
-          label="Phone"
+          label={t("member.phone")}
           variant="outlined"
           value={memberUpdateInput.memberPhone}
           onChange={(e) =>
@@ -98,7 +100,7 @@ export function Settings() {
         />
         <TextField
           fullWidth
-          label="Address"
+          label={t("member.address")}
           variant="outlined"
           value={memberUpdateInput.memberAddress}
           onChange={(e) =>
@@ -110,7 +112,7 @@ export function Settings() {
 
       <TextField
         fullWidth
-        label="Description"
+        label={t("member.desc")}
         variant="outlined"
         multiline
         rows={3}
@@ -126,7 +128,7 @@ export function Settings() {
         startIcon={loading ? <CircularProgress size={16} className="user-settings__spinner" /> : null}
         className="user-settings__submit"
       >
-        Save Changes
+        {t("member.save")}
       </Button>
     </div>
   );

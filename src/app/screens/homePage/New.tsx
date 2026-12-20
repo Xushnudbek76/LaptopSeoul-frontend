@@ -1,73 +1,57 @@
-import { useRef } from "react";
-import { Typography, Chip } from "@mui/material";
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Pagination } from "swiper/modules";
-import type { Swiper as SwiperType } from "swiper";
+import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 import { plans } from "../../../lib/data";
-import "swiper/css";
-import "swiper/css/pagination";
+import { useShop } from "../../components/shop/ShopContext";
 
 export default function News() {
-  const swiperRef = useRef<SwiperType | null>(null);
+  const { t, lang } = useShop();
+  const [lead, ...rest] = plans;
+  const side = rest.slice(0, 2);
 
   return (
-    <section className="events">
-      <div className="home-section__container">
-        <div className="home-section__header">
-          <Typography className="home-section__kicker">Don&apos;t Miss Out</Typography>
-          <Typography className="home-section__title">Upcoming Events</Typography>
+    <section id="news" aria-labelledby="news-heading" className="xl-section">
+      <div className="xl-container xl-section__inner">
+        <div className="xl-section__head">
+          <div>
+            <h2 id="news-heading" className="xl-section__title">
+              {t("home.news.title")}
+            </h2>
+            <p className="xl-section__sub">{t("home.news.sub")}</p>
+          </div>
         </div>
 
-        <div className="events__slider-shell">
-          <Swiper
-            onSwiper={(swiper) => (swiperRef.current = swiper)}
-            modules={[Autoplay, Pagination]}
-            slidesPerView={1}
-            spaceBetween={20}
-            loop={true}
-            pagination={{ el: ".events__pagination", clickable: true }}
-            autoplay={{ delay: 3000, disableOnInteraction: false }}
-            className="events__swiper"
-          >
-            {plans.map((value, index) => (
-              <SwiperSlide key={index}>
-                <div className="events__slide">
-                  <div className="events__image-wrap">
-                    <img src={value.img} alt={value.title} className="events__image" />
-                    <div className="events__image-gradient" />
-                  </div>
-
-                  <div className="events__content">
-                    <div>
-                      <Typography className="events__title">{value.title}</Typography>
-
-                      <div className="events__author">
-                        <div className="events__author-badge">{value.author?.[0]}</div>
-                        <Typography className="events__author-name">{value.author}</Typography>
-                      </div>
-
-                      <Typography className="events__description">{value.desc}</Typography>
-                    </div>
-
-                    <div className="events__chips">
-                      <Chip label={value.date} size="small" className="events__chip" />
-                      <Chip label={value.location} size="small" className="events__chip" />
-                    </div>
-                  </div>
+        <div className="xl-news">
+          {lead && (
+            <article className="xl-news__lead">
+              <div className="xl-news__lead-media">
+                <img src={lead.img} alt={lead.title[lang]} />
+              </div>
+              <div className="xl-news__lead-body">
+                <div className="xl-news__copy">
+                  <span className="xl-kicker">
+                    {lead.date[lang]} · {lead.location[lang]}
+                  </span>
+                  <h3 className="xl-product__name">{lead.title[lang]}</h3>
+                  <p className="xl-product__desc">{lead.desc[lang]}</p>
                 </div>
-              </SwiperSlide>
-            ))}
-          </Swiper>
-        </div>
+                <span className="xl-link">
+                  {t("home.news.read")} <ArrowForwardIcon fontSize="small" />
+                </span>
+              </div>
+            </article>
+          )}
 
-        <div className="events__nav">
-          <div className="events__arrow" onClick={() => swiperRef.current?.slidePrev()}>
-            ‹
-          </div>
-          <div className="events__pagination" />
-          <div className="events__arrow" onClick={() => swiperRef.current?.slideNext()}>
-            ›
-          </div>
+          {side.map((item) => (
+            <article key={item.title.en} className="xl-news__card">
+              <div className="xl-news__copy">
+                <span className="xl-label xl-muted">
+                  {item.date[lang]} · {item.location[lang]}
+                </span>
+                <h3 className="xl-product__name">{item.title[lang]}</h3>
+                <p className="xl-product__desc">{item.desc[lang]}</p>
+              </div>
+              <span className="xl-link">{t("home.news.read")} &gt;</span>
+            </article>
+          ))}
         </div>
       </div>
     </section>

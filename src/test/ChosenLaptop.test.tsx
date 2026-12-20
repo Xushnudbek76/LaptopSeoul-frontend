@@ -14,6 +14,16 @@ vi.mock("../app/services/ProductService", () => ({
   })),
 }));
 
+vi.mock("../app/components/hooks/useGlobals", () => ({
+  useGlobals: () => ({ authMember: null }),
+}));
+
+vi.mock("../app/services/ReviewService", () => ({
+  default: vi.fn().mockImplementation(() => ({
+    getItemReviews: vi.fn().mockResolvedValue({ reviews: [], totalReviews: 0, averageRating: 0 }),
+  })),
+}));
+
 vi.mock("../lib/config", () => ({
   serverApi: "http://localhost:3003",
   resolveAssetUrl: (path?: string) => (path ? `http://localhost:3003/${path}` : ""),
@@ -25,12 +35,12 @@ const mockItem = {
   laptopBrand: "Apple",
   laptopPrice: 2499,
   laptopCpu: "Apple M3 Pro",
-  laptopRam: "18GB",
-  laptopStorage: "512GB SSD",
+  laptopRam: 16,
+  laptopStorage: 512,
   laptopDisplaySize: 14.2,
   laptopGpu: "Apple M3 Pro GPU",
-  laptopCategory: "Professional",
-  laptopCondition: "New",
+  laptopCategory: "BUSINESS",
+  laptopCondition: "NEW",
   laptopStatus: LaptopStatus.PROCESS,
   laptopLeftCount: 5,
   laptopViews: 230,
@@ -66,24 +76,25 @@ describe("ChosenLaptop", () => {
     mockGetItem.mockResolvedValue(null);
     renderWithRouter();
     await waitFor(() => {
-      expect(screen.getByText("Product not found.")).toBeInTheDocument();
+      expect(screen.getByText("상품을 찾을 수 없습니다.")).toBeInTheDocument();
     });
   });
 
-  it("renders product name and price correctly", async () => {
+  it("renders product name and the KRW price by default", async () => {
     mockGetItem.mockResolvedValue(mockItem);
     renderWithRouter();
     await waitFor(() => {
       expect(screen.getByText("MacBook Pro M3")).toBeInTheDocument();
-      expect(screen.getByText("$2,499")).toBeInTheDocument();
+      // $2,499 × 1,400, rounded to the nearest ₩1,000
+      expect(screen.getByText("₩3,499,000")).toBeInTheDocument();
     });
   });
 
-  it("shows In Stock when laptop is available", async () => {
+  it("shows the Korean in-stock badge when the laptop is available", async () => {
     mockGetItem.mockResolvedValue(mockItem);
     renderWithRouter();
     await waitFor(() => {
-      expect(screen.getByText("In Stock")).toBeInTheDocument();
+      expect(screen.getByText("재고 있음")).toBeInTheDocument();
     });
   });
 });

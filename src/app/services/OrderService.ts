@@ -1,7 +1,11 @@
 import axios from "axios";
 import { serverApi } from "../../lib/config";
-import type { CartItem } from "../../lib/types/cart";
-import type { OrderItemInput, OrderInquiry, OrderUpdateInput, Order } from "../../lib/types/orders";
+import type {
+  CheckoutInput,
+  Order,
+  OrderInquiry,
+  OrderUpdateInput,
+} from "../../lib/types/orders";
 
 class OrderService {
   private readonly path: string;
@@ -10,49 +14,33 @@ class OrderService {
     this.path = serverApi;
   }
 
-  public async createOrder(input: CartItem[]): Promise<Order> {
-    try {
-      const orderItems: OrderItemInput[] = input.map((cartItem: CartItem) => {
-        return {
-          itemQuantity: cartItem.quantity,
-          itemPrice: cartItem.laptopPrice,
-          itemId: cartItem._id,
-        };
-      });
-
-      const url = `${this.path}/order/create`;
-      const result = await axios.post(url, orderItems, {
-        withCredentials: true,
-      });
-      return result.data;
-    } catch (error) {
-      console.log("Error, createOrder:", error);
-      throw error;
-    }
+  /** The server prices the order from its own catalogue; itemPrice is ignored. */
+  public async createOrder(input: CheckoutInput): Promise<Order> {
+    const result = await axios.post(`${this.path}/order/create`, input, {
+      withCredentials: true,
+    });
+    return result.data;
   }
 
   public async getMyOrders(input: OrderInquiry): Promise<Order[]> {
-    try {
-      const url = `${this.path}/order/all`;
-      const query = `?page=${input.page}&limit=${input.limit}&orderStatus=${input.orderStatus}`;
-
-      const result = await axios.get(url + query, { withCredentials: true });
-
-      return result.data;
-    } catch (error) {
-      console.log("Error, getMyOrders", error);
-      throw error;
-    }
+    const query = `?page=${input.page}&limit=${input.limit}&orderStatus=${input.orderStatus}`;
+    const result = await axios.get(`${this.path}/order/all${query}`, { withCredentials: true });
+    return result.data;
   }
+
+  public async getMyOrder(orderId: string): Promise<Order> {
+    const result = await axios.get(
+      `${this.path}/order/detail/${encodeURIComponent(orderId)}`,
+      { withCredentials: true },
+    );
+    return result.data;
+  }
+
   public async updateOrder(input: OrderUpdateInput): Promise<Order> {
-    try {
-      const url = `${this.path}/order/update`;
-      const result = await axios.post(url, input, { withCredentials: true });
-      return result.data;
-    } catch (error) {
-      console.log("Error. updateOrder", error);
-      throw error;
-    }
+    const result = await axios.post(`${this.path}/order/update`, input, {
+      withCredentials: true,
+    });
+    return result.data;
   }
 }
 

@@ -263,6 +263,8 @@ sudo systemctl reload nginx
 
 This frontend will not function by itself. Your backend must already be running on the VPS, and the Nginx `/api/` proxy must point to it.
 
+The backend ([X-laptop](https://github.com/Xushnudbek76/X-laptop)) is an Express + TypeScript API that stores its data in **PostgreSQL** through the **Prisma** ORM.
+
 ## Available Scripts
 
 | Command | Description |

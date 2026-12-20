@@ -1,122 +1,161 @@
-import { Container, Typography, Avatar, Divider } from "@mui/material";
-import FacebookIcon from "@mui/icons-material/Facebook";
-import InstagramIcon from "@mui/icons-material/Instagram";
-import TelegramIcon from "@mui/icons-material/Telegram";
-import YouTubeIcon from "@mui/icons-material/YouTube";
-import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
-import PhoneIcon from "@mui/icons-material/Phone";
-import EditNoteIcon from "@mui/icons-material/EditNote";
-import { Settings } from "./Settings";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LoginGate from "../../components/shop/LoginGate";
+import { Avatar } from "@mui/material";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import { Settings } from "./Settings";
+import ChangePassword from "./ChangePassword";
 import { useGlobals } from "../../components/hooks/useGlobals";
+import { useShop } from "../../components/shop/ShopContext";
+import CardActions from "../../components/shop/CardActions";
+import WishlistService from "../../services/WishlistService";
 import { resolveAssetUrl } from "../../../lib/config";
-import "../../../css/userPage.css";
+import type { Item } from "../../../lib/types/item";
+import type { CartItem } from "../../../lib/types/cart";
+import { specLine } from "../homePage/laptopFormat";
+import { fallbackImage } from "../../../lib/fallbackImage";
 
-export default function UserPage() {
+interface UserPageProps {
+  onAdd: (item: CartItem) => void;
+  onRequireLogin?: () => void;
+  onRequireSignup?: () => void;
+}
+
+export default function UserPage({ onAdd, onRequireLogin, onRequireSignup }: UserPageProps) {
   const navigate = useNavigate();
   const { authMember } = useGlobals();
+  const { t, price, wishlistIds } = useShop();
+  const [wishlist, setWishlist] = useState<Item[]>([]);
+
+  // Reload the saved laptops whenever the heart is toggled anywhere.
+  const wishKey = wishlistIds.join(",");
+  useEffect(() => {
+    if (!authMember) return;
+    new WishlistService()
+      .getMyWishlist()
+      .then(setWishlist)
+      .catch((err) => console.log(err));
+  }, [authMember, wishKey]);
 
   if (!authMember) {
-    navigate("/");
-    return null;
+    return <LoginGate copy="gate.member" onLogin={onRequireLogin} onSignup={onRequireSignup} />;
   }
 
   return (
-    <section className="user-page app-page app-page--dark">
-      <div className="app-page-header">
-        <div className="app-page-header__inner">
-          <PersonOutlineIcon className="app-page-header__icon" />
-          <Typography className="app-page-header__title">My Profile</Typography>
-        </div>
-      </div>
+    <main className="ls-page">
+      <div className="xl-container">
+        <header className="ls-page__head">
+          <h1 className="ls-page__title">{t("member.title")}</h1>
+        </header>
 
-      <Container maxWidth="lg" className="user-page__container">
-        <div className="user-page__layout">
-          <div className="app-shell-card user-page__form-card">
-            <div className="user-page__form-head">
-              <EditNoteIcon className="user-page__form-icon" />
-              <Typography className="user-page__form-title">Edit Profile</Typography>
-            </div>
-            <Settings />
-          </div>
-
-          <aside className="user-page__sidebar">
-            <div className="app-shell-card user-page__profile-card">
-              <div className="user-page__profile-banner" />
-              <div className="user-page__avatar-wrap">
-                {authMember.memberImage ? (
-                  <Avatar
-                    src={resolveAssetUrl(authMember.memberImage)}
-                    className="user-page__avatar"
-                  />
-                ) : (
-                  <div className="user-page__avatar-fallback">
-                    <PersonOutlineIcon className="user-page__avatar-icon" />
-                  </div>
+        <div className="ls-member">
+          <aside className="ls-member__side">
+            <div className="ls-card ls-profile">
+              <Avatar
+                src={authMember.memberImage ? resolveAssetUrl(authMember.memberImage) : undefined}
+                className="ls-profile__avatar"
+              >
+                {authMember.memberNick?.charAt(0).toUpperCase()}
+              </Avatar>
+              <h2 className="ls-profile__name">{authMember.memberNick}</h2>
+              <span className="xl-tag">{authMember.memberType}</span>
+              <ul className="ls-profile__info">
+                {authMember.memberPhone && (
+                  <li>
+                    <PhoneOutlinedIcon fontSize="small" /> {authMember.memberPhone}
+                  </li>
                 )}
-              </div>
-
-              <div className="user-page__profile-content">
-                <Typography className="user-page__name">{authMember.memberNick}</Typography>
-                <Typography className="user-page__role">{authMember.memberType}</Typography>
-
-                <Divider className="user-page__divider" />
-
-                <div className="user-page__info-list">
-                  {authMember.memberPhone && (
-                    <div className="user-page__info-row">
-                      <PhoneIcon className="user-page__info-icon" />
-                      <Typography className="user-page__info-text">{authMember.memberPhone}</Typography>
-                    </div>
-                  )}
-                  <div className="user-page__info-row">
-                    <LocationOnOutlinedIcon className="user-page__info-icon" />
-                    <Typography className="user-page__info-text">
-                      {authMember.memberAddress ?? "No address"}
-                    </Typography>
-                  </div>
-                </div>
-
-                {authMember.memberDesc && (
-                  <>
-                    <Divider className="user-page__divider" />
-                    <Typography className="user-page__desc">{authMember.memberDesc}</Typography>
-                  </>
-                )}
-
-                <div className="user-page__social-divider">
-                  <Divider className="user-page__divider" />
-                </div>
-                <div className="user-page__socials">
-                  <div className="user-page__social user-page__social--facebook">
-                    <FacebookIcon />
-                  </div>
-                  <div className="user-page__social user-page__social--instagram">
-                    <InstagramIcon />
-                  </div>
-                  <div className="user-page__social user-page__social--telegram">
-                    <TelegramIcon />
-                  </div>
-                  <div className="user-page__social user-page__social--youtube">
-                    <YouTubeIcon />
-                  </div>
-                </div>
-              </div>
+                <li>
+                  <LocationOnOutlinedIcon fontSize="small" />{" "}
+                  {authMember.memberAddress || t("member.noAddress")}
+                </li>
+              </ul>
+              {authMember.memberDesc && <p className="ls-profile__desc">{authMember.memberDesc}</p>}
             </div>
-
-            <div className="app-shell-card user-page__points-card">
-              <Typography className="user-page__points-title">Member Points</Typography>
-              <div className="user-page__points-box">
-                <Typography className="user-page__points-label">Available Points</Typography>
-                <Typography className="user-page__points-value">
-                  {authMember.memberPoints.toLocaleString()}
-                </Typography>
-              </div>
+            <div className="ls-card ls-points">
+              <span>{t("member.points")}</span>
+              <strong>{authMember.memberPoints.toLocaleString()}P</strong>
+              <small>{t("member.available")}</small>
             </div>
           </aside>
+
+          <div className="ls-member__main">
+            <section id="wishlist" className="ls-card" aria-labelledby="wishlist-heading">
+              <h2 id="wishlist-heading" className="ls-card__title">
+                <FavoriteBorderIcon fontSize="small" /> {t("wishlist.title")}
+                <span className="ls-count">{wishlist.length}</span>
+              </h2>
+              {wishlist.length === 0 ? (
+                <div className="xl-empty">
+                  <p>{t("wishlist.empty")}</p>
+                  <button
+                    type="button"
+                    className="xl-btn xl-btn--outline xl-btn--sm"
+                    onClick={() => navigate("/laptops")}
+                  >
+                    {t("cart.browse")}
+                  </button>
+                </div>
+              ) : (
+                <ul className="ls-wishlist">
+                  {wishlist.map((item) => (
+                    <li key={item._id} className="ls-wishlist__item">
+                      <button
+                        type="button"
+                        className="ls-wishlist__media"
+                        onClick={() => navigate(`/laptops/${item._id}`)}
+                        aria-label={t("product.view", { name: item.laptopName })}
+                      >
+                        <img onError={fallbackImage} src={resolveAssetUrl(item.laptopImages[0])} alt="" />
+                      </button>
+                      <div className="ls-wishlist__body">
+                        <button
+                          type="button"
+                          className="ls-wishlist__name"
+                          onClick={() => navigate(`/laptops/${item._id}`)}
+                        >
+                          {item.laptopName}
+                        </button>
+                        <span className="xl-mono xl-muted">{specLine(item)}</span>
+                        <strong>{price(item.laptopPrice)}</strong>
+                      </div>
+                      <div className="ls-wishlist__actions">
+                        <CardActions item={item} />
+                        <button
+                          type="button"
+                          className="xl-btn xl-btn--red xl-btn--sm"
+                          disabled={item.laptopLeftCount === 0}
+                          onClick={() => onAdd({ ...item, quantity: 1 })}
+                        >
+                          <AddShoppingCartIcon fontSize="small" />
+                          {item.laptopLeftCount === 0 ? t("product.outOfStock") : t("product.addToCart")}
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            <section className="ls-card" aria-labelledby="profile-heading">
+              <h2 id="profile-heading" className="ls-card__title">
+                {t("member.edit")}
+              </h2>
+              <Settings />
+            </section>
+
+            <section className="ls-card" aria-labelledby="password-heading">
+              <h2 id="password-heading" className="ls-card__title">
+                {t("password.title")}
+              </h2>
+              <ChangePassword />
+            </section>
+          </div>
         </div>
-      </Container>
-    </section>
+      </div>
+    </main>
   );
 }

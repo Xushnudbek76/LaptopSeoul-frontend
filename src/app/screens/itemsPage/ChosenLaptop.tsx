@@ -1,27 +1,32 @@
-import { useState, useEffect, useRef } from "react";
-import {
-  Box,
-  Container,
-  Rating,
-  Chip,
-  Divider,
-  Button,
-  CircularProgress,
-  Typography,
-} from "@mui/material";
+import { useEffect, useRef, useState } from "react";
+import { CircularProgress, Rating } from "@mui/material";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import { FreeMode, Navigation } from "swiper/modules";
-import RemoveRedEyeIcon from "@mui/icons-material/RemoveRedEye";
-import ShoppingBasketIcon from "@mui/icons-material/ShoppingBasket";
-import { useParams } from "react-router-dom";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import RemoveRedEyeOutlinedIcon from "@mui/icons-material/RemoveRedEyeOutlined";
+import AddShoppingCartIcon from "@mui/icons-material/AddShoppingCart";
+import CheckIcon from "@mui/icons-material/Check";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
+import StorefrontOutlinedIcon from "@mui/icons-material/StorefrontOutlined";
+import VerifiedUserOutlinedIcon from "@mui/icons-material/VerifiedUserOutlined";
+import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
+import { useNavigate, useParams } from "react-router-dom";
 import "swiper/css";
 import "swiper/css/navigation";
 import type { CartItem } from "../../../lib/types/cart";
 import type { Item } from "../../../lib/types/item";
+import type { ReviewSummary } from "../../../lib/types/review";
+import type { TKey } from "../../../lib/i18n";
 import { LaptopStatus } from "../../../lib/enums/item.enum";
 import ItemService from "../../services/ProductService";
 import { resolveAssetUrl } from "../../../lib/config";
+import { useShop } from "../../components/shop/ShopContext";
+import { formatStorage } from "../homePage/laptopFormat";
+import ProductReviews from "./ProductReviews";
+import { fallbackImage } from "../../../lib/fallbackImage";
 
 const itemService = new ItemService();
 
@@ -29,178 +34,223 @@ interface ItemProps {
   handleAddToCart: (product: CartItem) => void;
 }
 
-export default function ChosenLaptop(props: ItemProps) {
-  const { handleAddToCart } = props;
+export default function ChosenLaptop({ handleAddToCart }: ItemProps) {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [item, setItem] = useState<Item | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [fetched, setFetched] = useState<{ id: string; item: Item | null } | null>(null);
+  const [addedId, setAddedId] = useState("");
+  const [summary, setSummary] = useState<ReviewSummary | null>(null);
   const mainSwiperRef = useRef<SwiperType | null>(null);
   const { laptopId } = useParams<{ laptopId: string }>();
-  const [cartAdded, setCartAdded] = useState<string[]>([]);
+  const navigate = useNavigate();
+  const { t, price, isWished, toggleWish, isComparing, toggleCompare } = useShop();
 
   useEffect(() => {
     if (!laptopId) return;
+    let active = true;
     itemService
       .getItem(laptopId)
-      .then((data) => setItem(data))
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .then((data) => active && setFetched({ id: laptopId, item: data ?? null }))
+      .catch((error) => {
+        console.error(error);
+        if (active) setFetched({ id: laptopId, item: null });
+      });
+    return () => {
+      active = false;
+    };
   }, [laptopId]);
+
+  const loading = Boolean(laptopId) && fetched?.id !== laptopId;
+  const item = fetched?.id === laptopId ? fetched.item : null;
 
   if (loading) {
     return (
-      <div className="laptops-page__loader">
+      <div className="ls-page--center">
         <CircularProgress />
       </div>
     );
   }
 
   if (!item) {
-    return <div className="laptops-page__not-found">Product not found.</div>;
+    return (
+      <div className="xl-container ls-checkout-gate">
+        <h1>{t("detail.notFound")}</h1>
+        <button type="button" className="xl-btn xl-btn--red" onClick={() => navigate("/laptops")}>
+          {t("detail.back")}
+        </button>
+      </div>
+    );
   }
 
-  const specs = [
-    { label: "Processor", value: item.laptopCpu },
-    { label: "RAM", value: item.laptopRam },
-    { label: "Storage", value: item.laptopStorage },
-    { label: "Display", value: `${item.laptopDisplaySize}"` },
-    { label: "GPU", value: item.laptopGpu ?? "Integrated" },
-    { label: "Category", value: item.laptopCategory },
+  const specs: { label: TKey; value: string }[] = [
+    { label: "detail.cpu", value: item.laptopCpu || "—" },
+    { label: "detail.ram", value: `${item.laptopRam}GB` },
+    { label: "detail.storage", value: `${formatStorage(Number(item.laptopStorage))} SSD` },
+    { label: "detail.display", value: `${item.laptopDisplaySize}"` },
+    { label: "detail.gpu", value: item.laptopGpu || t("detail.integrated") },
+    { label: "detail.category", value: t(`category.${item.laptopCategory}` as TKey) },
   ];
 
   const inStock = item.laptopStatus === LaptopStatus.PROCESS && item.laptopLeftCount > 0;
-  const images =
-    item.laptopImages.length > 0
-      ? item.laptopImages
-      : ["https://via.placeholder.com/600x400?text=No+Image"];
-  const isAdded = cartAdded.includes(item._id);
+  const images = item.laptopImages.length > 0 ? item.laptopImages : [""];
+  const wished = isWished(item._id);
+  const added = addedId === item._id;
+  const comparing = isComparing(item._id);
 
-  const addToCart = (e: React.MouseEvent, laptop: Item) => {
-    e.stopPropagation();
-    handleAddToCart(laptop as unknown as CartItem);
-    setCartAdded((prev) => (prev.includes(laptop._id) ? prev : [...prev, laptop._id]));
+  const addToCart = () => {
+    handleAddToCart({ ...item, quantity: 1 } as CartItem);
+    setAddedId(item._id);
   };
 
   return (
-    <section className="laptops-page__detail">
-      <Typography className="laptops-page__detail-title">Product Detail</Typography>
+    <section className="ls-detail">
+      <div className="xl-container">
+        <button type="button" className="ls-back" onClick={() => navigate("/laptops")}>
+          <ArrowBackIcon fontSize="small" /> {t("detail.back")}
+        </button>
 
-      <Container maxWidth="lg">
-        <div className="laptops-page__detail-body">
-          <div className="chosen-laptop__gallery">
-            <div className="chosen-laptop__slider">
+        <div className="ls-detail__body">
+          <div className="ls-gallery">
+            <div className="ls-gallery__main">
               <Swiper
-                loop={false}
                 spaceBetween={10}
-                navigation={true}
+                navigation
                 modules={[FreeMode, Navigation]}
                 onSwiper={(swiper) => (mainSwiperRef.current = swiper)}
                 onSlideChange={(swiper) => setActiveIndex(swiper.activeIndex)}
               >
                 {images.map((src, index) => (
                   <SwiperSlide key={index}>
-                    <Box
-                      component="img"
-                      src={resolveAssetUrl(src)}
-                      alt={`${item.laptopName}-${index}`}
-                      className="chosen-laptop__main-image"
-                    />
+                    <img onError={fallbackImage} src={resolveAssetUrl(src)} alt={`${item.laptopName} ${index + 1}`} />
                   </SwiperSlide>
                 ))}
               </Swiper>
             </div>
-
-            <div className="chosen-laptop__thumbs">
-              <Swiper spaceBetween={8} slidesPerView={3} freeMode={true} modules={[FreeMode]}>
+            {images.length > 1 && (
+              <div className="ls-gallery__thumbs">
                 {images.map((src, index) => (
-                  <SwiperSlide
+                  <button
                     key={index}
+                    type="button"
+                    className={`ls-gallery__thumb${activeIndex === index ? " is-active" : ""}`}
                     onClick={() => {
                       mainSwiperRef.current?.slideTo(index);
                       setActiveIndex(index);
                     }}
+                    aria-label={`${item.laptopName} ${index + 1}`}
                   >
-                    <Box
-                      component="img"
-                      src={resolveAssetUrl(src)}
-                      alt={`thumb-${index}`}
-                      className={`chosen-laptop__thumb${activeIndex === index ? " is-active" : ""}`}
-                    />
-                  </SwiperSlide>
+                    <img onError={fallbackImage} src={resolveAssetUrl(src)} alt="" />
+                  </button>
                 ))}
-              </Swiper>
-            </div>
+              </div>
+            )}
           </div>
 
-          <div className="chosen-laptop__panel">
-            <div className="chosen-laptop__chips">
-              <Chip label={item.laptopBrand} size="small" className="chosen-laptop__chip chosen-laptop__chip--brand" />
-              <Chip
-                label={item.laptopCondition}
-                size="small"
-                className="chosen-laptop__chip chosen-laptop__chip--condition"
-              />
-              <Chip
-                label={inStock ? "In Stock" : "Out of Stock"}
-                size="small"
-                icon={<span className="chosen-laptop__stock-dot" />}
-                className={`chosen-laptop__chip chosen-laptop__chip--stock ${inStock ? "is-in-stock" : "is-out-of-stock"}`}
-              />
+          <div className="ls-buybox">
+            <div className="ls-buybox__tags">
+              <span className="xl-tag">{item.laptopBrand}</span>
+              <span className="xl-tag">{t(`condition.${item.laptopCondition}` as TKey)}</span>
+              <span className={`ls-badge ${inStock ? "ls-badge--ok" : "ls-badge--bad"}`}>
+                {inStock ? t("detail.inStock") : t("detail.outOfStock")}
+              </span>
             </div>
 
-            <div className="chosen-laptop__sku">
-              SKU: {item.laptopBrand.slice(0, 3).toUpperCase()}-
-              {item.laptopCategory.slice(0, 3).toUpperCase()} — ID: {item._id}
+            <h1 className="ls-buybox__name">{item.laptopName}</h1>
+
+            <div className="ls-buybox__meta">
+              <a href="#reviews" className="ls-buybox__rating">
+                <Rating value={summary?.averageRating ?? 0} precision={0.1} readOnly size="small" />
+                <span>
+                  {summary && summary.totalReviews > 0
+                    ? `${summary.averageRating.toFixed(1)} · ${t("reviews.count", { count: summary.totalReviews })}`
+                    : t("detail.noReviews")}
+                </span>
+              </a>
+              <span className="ls-buybox__views">
+                <RemoveRedEyeOutlinedIcon fontSize="inherit" /> {t("product.views", { count: item.laptopViews })}
+              </span>
+              <span className="xl-mono xl-muted">
+                {t("detail.sku")} {item.laptopBrand.slice(0, 3)}-{item._id.slice(-6).toUpperCase()}
+              </span>
             </div>
 
-            <Typography className="chosen-laptop__name">{item.laptopName}</Typography>
-
-            <div className="chosen-laptop__rating-row">
-              <Rating defaultValue={4.2} precision={0.5} readOnly className="chosen-laptop__rating" />
-              <div className="chosen-laptop__views">
-                <RemoveRedEyeIcon className="chosen-laptop__views-icon" />
-                <span>{item.laptopViews}</span>
-              </div>
-            </div>
-
-            <div className="chosen-laptop__spec-grid">
-              {specs.map((spec) => (
-                <div key={spec.label} className="chosen-laptop__spec-card">
-                  <div className="chosen-laptop__spec-label">{spec.label}</div>
-                  <div className="chosen-laptop__spec-value">{spec.value}</div>
-                </div>
-              ))}
-            </div>
-
-            {item.laptopDesc && <Typography className="chosen-laptop__description">{item.laptopDesc}</Typography>}
-
-            <Divider className="chosen-laptop__divider" />
-
-            <div className="chosen-laptop__price-row">
-              <Typography className="chosen-laptop__price">${item.laptopPrice.toLocaleString()}</Typography>
-              {item.laptopLeftCount <= 5 && item.laptopLeftCount > 0 && (
-                <Typography className="chosen-laptop__stock-note">
-                  Only {item.laptopLeftCount} left
-                </Typography>
+            <div className="ls-buybox__price">
+              <strong>{price(item.laptopPrice)}</strong>
+              <span>{t("detail.vatIncluded")}</span>
+              {inStock && item.laptopLeftCount <= 5 && (
+                <span className="ls-low">{t("product.left", { count: item.laptopLeftCount })}</span>
               )}
             </div>
 
-            <div className="chosen-laptop__actions">
-              <Button
-                variant="contained"
-                disabled={!inStock || isAdded}
-                startIcon={<ShoppingBasketIcon />}
-                onClick={(e) => {
-                  if (inStock) addToCart(e, item);
-                }}
-                className={`chosen-laptop__primary${isAdded ? " is-added" : ""}`}
+            <dl className="ls-specs">
+              {specs.map((spec) => (
+                <div key={spec.label} className="ls-specs__row">
+                  <dt>{t(spec.label)}</dt>
+                  <dd>{spec.value}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {item.laptopDesc && <p className="ls-buybox__desc">{item.laptopDesc}</p>}
+
+            <div className="ls-buybox__actions">
+              <button
+                type="button"
+                className={`xl-btn xl-btn--lg ${added ? "xl-btn--dark" : "xl-btn--outline"}`}
+                disabled={!inStock}
+                onClick={addToCart}
               >
-                {isAdded ? "Added to Basket" : "Add to Basket"}
-              </Button>
+                {added ? <CheckIcon fontSize="small" /> : <AddShoppingCartIcon fontSize="small" />}
+                {added ? t("detail.added") : t("detail.addToCart")}
+              </button>
+              <button
+                type="button"
+                className="xl-btn xl-btn--red xl-btn--lg"
+                disabled={!inStock}
+                onClick={() => {
+                  if (!added) addToCart();
+                  navigate("/checkout");
+                }}
+              >
+                {t("detail.buyNow")}
+              </button>
             </div>
+            <div className="ls-buybox__secondary">
+              <button
+                type="button"
+                className={`ls-text-btn${wished ? " is-on" : ""}`}
+                aria-pressed={wished}
+                onClick={() => void toggleWish(item._id)}
+              >
+                {wished ? <FavoriteIcon fontSize="small" /> : <FavoriteBorderIcon fontSize="small" />}
+                {wished ? t("product.wishRemove") : t("product.wishAdd")}
+              </button>
+              <button
+                type="button"
+                className={`ls-text-btn${comparing ? " is-on" : ""}`}
+                aria-pressed={comparing}
+                onClick={() => toggleCompare(item)}
+              >
+                <CompareArrowsIcon fontSize="small" />
+                {comparing ? t("product.compareRemove") : t("product.compareAdd")}
+              </button>
+            </div>
+
+            <ul className="ls-perks">
+              <li>
+                <StorefrontOutlinedIcon fontSize="small" /> {t("detail.perks.pickup")}
+              </li>
+              <li>
+                <VerifiedUserOutlinedIcon fontSize="small" /> {t("detail.perks.warranty")}
+              </li>
+              <li>
+                <AutorenewOutlinedIcon fontSize="small" /> {t("detail.perks.returns")}
+              </li>
+            </ul>
           </div>
         </div>
-      </Container>
+
+        <ProductReviews itemId={item._id} onSummary={setSummary} />
+      </div>
     </section>
   );
 }

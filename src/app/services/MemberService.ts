@@ -23,7 +23,6 @@ class MemberService {
 
   public async login(input: LoginInput): Promise<Member> {
     try {
-      console.log("Attempting login with input:", input);
       const result = await axios.post(`${this.path}/member/login`, input, {
         withCredentials: true,
       });
@@ -90,6 +89,14 @@ class MemberService {
       console.log("Error, updateMember:", error);
       throw error;
     }
+  }
+
+  public async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await axios.post(
+      `${serverApi}/member/password`,
+      { currentPassword, newPassword },
+      { withCredentials: true },
+    );
   }
 }
 export default MemberService;
