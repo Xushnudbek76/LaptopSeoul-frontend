@@ -29,21 +29,21 @@ describe("AuthenticationModal", () => {
 
   it("renders login modal with correct fields", () => {
     render(<AuthenticationModal {...defaultProps} loginOpen={true} />);
-    expect(screen.getByLabelText("Username")).toBeInTheDocument();
-    expect(screen.getByLabelText("Password")).toBeInTheDocument();
-    expect(screen.getByText("Sign In")).toBeInTheDocument();
+    expect(screen.getByLabelText("아이디")).toBeInTheDocument();
+    expect(screen.getByLabelText("비밀번호")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "로그인" })).toBeInTheDocument();
   });
 
   it("renders signup modal with correct fields", () => {
     render(<AuthenticationModal {...defaultProps} signupOpen={true} />);
-    expect(screen.getByLabelText("Username")).toBeInTheDocument();
-    expect(screen.getByLabelText("Phone Number")).toBeInTheDocument();
-    expect(screen.getByText("Sign Up")).toBeInTheDocument();
+    expect(screen.getByLabelText("아이디")).toBeInTheDocument();
+    expect(screen.getByLabelText("휴대폰 번호")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "가입하기" })).toBeInTheDocument();
   });
 
   it("updates login username input on change", () => {
     render(<AuthenticationModal {...defaultProps} loginOpen={true} />);
-    const input = screen.getByLabelText("Username");
+    const input = screen.getByLabelText("아이디");
     fireEvent.change(input, { target: { value: "xushnudbek" } });
     expect(input).toHaveValue("xushnudbek");
   });

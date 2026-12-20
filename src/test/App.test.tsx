@@ -7,7 +7,7 @@ describe("Vitest Setup", () => {
   });
 
   it("renders a basic element", () => {
-    render(<div>X-Laptop</div>);
-    expect(screen.getByText("X-Laptop")).toBeInTheDocument();
+    render(<div>LaptopSeoul</div>);
+    expect(screen.getByText("LaptopSeoul")).toBeInTheDocument();
   });
 });

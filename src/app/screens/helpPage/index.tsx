@@ -1,147 +1,111 @@
-import { useState } from "react";
-import {
-  Box,
-  Container,
-  Tab,
-  Tabs,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  Button,
-  TextField,
-} from "@mui/material";
-import TabContext from "@mui/lab/TabContext";
-import TabPanel from "@mui/lab/TabPanel";
+import { useSearchParams } from "react-router-dom";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
-import EmailIcon from "@mui/icons-material/Email";
-import PhoneIcon from "@mui/icons-material/Phone";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
+import EmailOutlinedIcon from "@mui/icons-material/EmailOutlined";
+import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
+import ScheduleOutlinedIcon from "@mui/icons-material/ScheduleOutlined";
 import { faq } from "../../../lib/data/faq";
-import { terms } from "../../../lib/data/terms";
-import "../../../css/help.css";
+import { privacy, terms } from "../../../lib/data/terms";
+import { STORE } from "../../../lib/store";
+import type { TKey } from "../../../lib/i18n";
+import { useShop } from "../../components/shop/ShopContext";
+import SeoulStores from "../../components/shop/SeoulStores";
+import ContactForm from "./ContactForm";
+
+type Tab = "faq" | "terms" | "privacy" | "contact";
+const TABS: { id: Tab; label: TKey }[] = [
+  { id: "faq", label: "help.faq" },
+  { id: "terms", label: "help.terms" },
+  { id: "privacy", label: "help.privacy" },
+  { id: "contact", label: "help.contact" },
+];
+const isTab = (value: string | null): value is Tab => TABS.some((entry) => entry.id === value);
 
 export default function HelpPage() {
-  const [value, setValue] = useState("1");
-
-  const contacts = [
-    { icon: <EmailIcon className="help-page__contact-icon" />, label: "Email", value: "x-laptop@gmail.com" },
-    { icon: <PhoneIcon className="help-page__contact-icon" />, label: "Phone", value: "+48 22 123 45 67" },
-    { icon: <LocationOnIcon className="help-page__contact-icon" />, label: "Location", value: "Warsaw, Poland" },
-  ];
+  const { t, lang } = useShop();
+  // The tab lives in the URL (?tab=terms), so footer links work while already on this page.
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab");
+  const tab: Tab = isTab(requested) ? requested : "faq";
+  const setTab = (next: Tab) => setParams(next === "faq" ? {} : { tab: next }, { replace: true });
 
   return (
-    <section className="help-page app-page app-page--dark">
-      <div className="help-page__hero">
-        <Typography className="help-page__title">Help Center</Typography>
-        <Typography className="help-page__subtitle">
-          Find answers to common questions, read our terms, or get in touch with our team.
-        </Typography>
-      </div>
+    <main className="ls-page">
+      <div className="xl-container ls-help">
+        <header className="ls-page__head ls-page__head--stack">
+          <h1 className="ls-page__title">{t("help.title")}</h1>
+          <p className="xl-section__sub">{t("help.subtitle")}</p>
+        </header>
 
-      <Container maxWidth="md" className="help-page__container">
-        <TabContext value={value}>
-          <div className="help-page__tabs-wrap">
-            <div className="help-page__tabs-shell">
-              <Tabs value={value} onChange={(_, nextValue) => setValue(nextValue)}>
-                <Tab label="Terms" value="1" />
-                <Tab label="FAQ" value="2" />
-                <Tab label="Contact" value="3" />
-              </Tabs>
-            </div>
+        <div className="ls-tabs" role="tablist">
+          {TABS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              className={`ls-tab${tab === id ? " is-on" : ""}`}
+              onClick={() => setTab(id)}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+
+        {tab === "faq" && (
+          <div className="ls-faq" role="tabpanel">
+            {faq[lang].map((item) => (
+              <details key={item.question} className="ls-faq__item">
+                <summary>
+                  {item.question}
+                  <ExpandMoreIcon className="ls-faq__icon" aria-hidden="true" />
+                </summary>
+                <p>{item.answer}</p>
+              </details>
+            ))}
           </div>
+        )}
 
-          <TabPanel value="1" className="help-page__panel">
-            <div className="app-shell-card help-page__terms">
-              {terms.map((term, index) => (
-                <div key={index} className="help-page__terms-item">
-                  {term}
-                </div>
-              ))}
+        {tab === "terms" && (
+          <ol className="ls-card ls-terms" role="tabpanel">
+            {terms[lang].map((term) => (
+              <li key={term}>{term}</li>
+            ))}
+          </ol>
+        )}
+
+        {tab === "privacy" && (
+          <ol className="ls-card ls-terms" role="tabpanel">
+            {privacy[lang].map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ol>
+        )}
+
+        {tab === "contact" && (
+          <div className="ls-contact" role="tabpanel">
+            <div className="ls-card">
+              <h2 className="ls-card__title">{t("help.getInTouch")}</h2>
+              <p className="xl-section__sub">{t("help.getInTouchCopy")}</p>
+              <ul className="ls-contact__list">
+                <li>
+                  <EmailOutlinedIcon /> <span>{t("help.email")}</span>
+                  <a href={`mailto:${STORE.email}`}>{STORE.email}</a>
+                </li>
+                <li>
+                  <PhoneOutlinedIcon /> <span>{t("help.phone")}</span>
+                  <a href={`tel:${STORE.phone}`}>{STORE.phone}</a>
+                </li>
+                <li>
+                  <ScheduleOutlinedIcon /> <span>{t("help.hours")}</span>
+                  <span>{STORE.hours[lang]}</span>
+                </li>
+              </ul>
             </div>
-          </TabPanel>
-
-          <TabPanel value="2" className="help-page__panel">
-            <div className="help-page__faq-list">
-              {faq.map((item, index) => (
-                <Accordion key={index} disableGutters elevation={0} className="help-page__faq-item">
-                  <AccordionSummary expandIcon={<ExpandMoreIcon className="help-page__faq-expand" />} className="help-page__faq-summary">
-                    <Typography className="help-page__faq-question">{item.question}</Typography>
-                  </AccordionSummary>
-                  <AccordionDetails className="help-page__faq-details">
-                    <Typography className="help-page__faq-answer">{item.answer}</Typography>
-                  </AccordionDetails>
-                </Accordion>
-              ))}
-            </div>
-          </TabPanel>
-
-          <TabPanel value="3" className="help-page__panel">
-            <div className="help-page__contact">
-              <div className="app-shell-card help-page__contact-info">
-                <div>
-                  <Typography className="help-page__contact-title">Get in touch</Typography>
-                  <Typography className="help-page__contact-copy">
-                    We&apos;re happy to help. Reach out and we&apos;ll get back to you within 24 hours.
-                  </Typography>
-                </div>
-
-                <div className="help-page__contact-list">
-                  {contacts.map((contact) => (
-                    <div key={contact.label} className="help-page__contact-row">
-                      <div className="help-page__contact-icon-shell">{contact.icon}</div>
-                      <div>
-                        <div className="help-page__contact-label">{contact.label}</div>
-                        <div className="help-page__contact-value">{contact.value}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <Box component="form" onSubmit={(e) => e.preventDefault()} className="app-shell-card help-page__form">
-                <Typography className="help-page__form-title">Send a message</Typography>
-
-                {[
-                  { label: "Your name", name: "name", placeholder: "Type your name here" },
-                  { label: "Your email", name: "email", placeholder: "Type your email here" },
-                ].map((field) => (
-                  <div key={field.name}>
-                    <div className="help-page__field-label">{field.label}</div>
-                    <TextField
-                      fullWidth
-                      name={field.name}
-                      placeholder={field.placeholder}
-                      variant="outlined"
-                      size="small"
-                      className="help-page__field"
-                    />
-                  </div>
-                ))}
-
-                <div>
-                  <div className="help-page__field-label">Message</div>
-                  <TextField
-                    fullWidth
-                    name="message"
-                    placeholder="How can we help you?"
-                    variant="outlined"
-                    multiline
-                    rows={4}
-                    className="help-page__field"
-                  />
-                </div>
-
-                <div className="help-page__actions">
-                  <Button type="submit" variant="contained" className="help-page__submit">
-                    Send Message
-                  </Button>
-                </div>
-              </Box>
-            </div>
-          </TabPanel>
-        </TabContext>
-      </Container>
-    </section>
+            <ContactForm />
+          </div>
+        )}
+      </div>
+      <SeoulStores />
+    </main>
   );
 }

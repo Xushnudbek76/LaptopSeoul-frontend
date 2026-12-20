@@ -8,15 +8,18 @@ import { BrowserRouter } from "react-router";
 import "./css/main.css";
 import ContextProvider from "./app/components/context/ContextProvider";
 import ScrollToTop from "./app/components/hooks/UseScroll";
+import ShopProvider from "./app/components/shop/ShopProvider";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Provider store={store}>
       <ContextProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <App />
-        </BrowserRouter>
+        <ShopProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <App />
+          </BrowserRouter>
+        </ShopProvider>
       </ContextProvider>
     </Provider>
   </StrictMode>

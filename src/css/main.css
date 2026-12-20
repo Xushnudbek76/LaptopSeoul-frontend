@@ -2,28 +2,35 @@
 @import "swiper/css/navigation";
 @import "swiper/css/pagination";
 
+/* LaptopSeoul design tokens (from the Stitch store design):
+   light editorial surfaces, dark bands, red accent. */
 :root {
-  --xl-bg: #0a0f1e;
-  --xl-bg-soft: #0f1117;
-  --xl-surface: #1a1a2e;
-  --xl-surface-alt: #1e293b;
-  --xl-border: rgba(255, 255, 255, 0.08);
-  --xl-border-strong: rgba(59, 130, 246, 0.35);
-  --xl-text: #e8eaf0;
-  --xl-text-soft: #94a3b8;
-  --xl-text-muted: #8892a4;
-  --xl-text-faint: #64748b;
-  --xl-blue: #2563eb;
-  --xl-blue-bright: #3b82f6;
-  --xl-blue-soft: rgba(59, 130, 246, 0.12);
-  --xl-success: #4ade80;
-  --xl-warning: #f59e0b;
-  --xl-danger: #f87171;
-  --xl-radius-sm: 10px;
-  --xl-radius-md: 14px;
-  --xl-radius-lg: 16px;
-  --xl-shadow-card: 0 12px 40px rgba(0, 0, 0, 0.28);
-  --xl-shadow-blue: 0 12px 40px rgba(59, 130, 246, 0.15);
+  --xl-red: #e2231a;
+  --xl-red-hover: #c11c14;
+  --xl-red-text: #b81b13;
+  --xl-red-soft: #fdecea;
+  --xl-blue-link: #0066cc;
+  --xl-ok: #137333;
+  --xl-ok-soft: #e6f4ea;
+  --xl-warn: #8a5a00;
+  --xl-warn-soft: #fff4d6;
+  --xl-surface: #ffffff;
+  --xl-surface-low: #f5f5f5;
+  --xl-surface-high: #ebebeb;
+  --xl-on-surface: #1a1a1a;
+  --xl-on-surface-variant: #4a4f59;
+  --xl-line: #dcdfe4;
+  --xl-dark: #14161a;
+  --xl-dark-card: #1e2128;
+  --xl-on-dark: #ffffff;
+  --xl-on-dark-variant: #c5cad3;
+  --xl-dark-line: #2d313b;
+  --xl-radius: 6px;
+  --xl-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --xl-font-kr: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --xl-font-head: "Lato", var(--xl-font-kr);
+  --xl-font-body: "Plus Jakarta Sans", var(--xl-font-kr);
+  --xl-font-mono: "Spline Sans Mono", ui-monospace, monospace;
 }
 
 *,
@@ -41,7 +48,11 @@ body,
 body {
   margin: 0;
   padding: 0;
-  background: #f8f9ff;
+  background: var(--xl-surface);
+  color: var(--xl-on-surface);
+  font-family: var(--xl-font-body);
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
 }
 
 a {

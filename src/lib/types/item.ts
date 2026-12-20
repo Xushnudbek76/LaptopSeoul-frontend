@@ -32,8 +32,13 @@ export interface ProductInquiry {
   order: string;
   page: number;
   limit: number;
-  productBrand?: LaptopBrand;
+  laptopBrand?: LaptopBrand;
   laptopCategory?: LaptopCategory;
+  laptopCondition?: LaptopCondition;
+  /** USD, matching the catalogue. */
+  minPrice?: number;
+  maxPrice?: number;
+  inStock?: boolean;
   laptopRam?: LaptopRam;
   laptopStorage?: LaptopStorage;
   search?: string;

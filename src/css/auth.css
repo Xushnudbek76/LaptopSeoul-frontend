@@ -1,19 +1,22 @@
+/* Login / sign-up modal and MUI form fields, in the LaptopSeoul light style. */
+
 .auth-modal__backdrop {
-  background: rgba(3, 8, 18, 0.72);
-  backdrop-filter: blur(6px);
+  background: rgba(20, 22, 26, 0.6);
 }
 
 .auth-modal__panel {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(420px, 90vw);
-  padding: 32px;
+  width: min(420px, 92vw);
+  padding: 28px;
   outline: none;
   transform: translate(-50%, -50%);
   background: var(--xl-surface);
-  border: 1px solid var(--xl-border);
-  border-radius: 20px;
+  border-top: 4px solid var(--xl-red);
+  border-radius: var(--xl-radius);
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+  font-family: var(--xl-font-body);
 }
 
 .auth-modal__header {
@@ -21,27 +24,25 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
 
 .auth-modal__title {
-  color: var(--xl-text);
+  color: var(--xl-on-surface);
+  font-family: var(--xl-font-head);
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 900;
 }
 
 .auth-modal__subtitle {
   margin-top: 4px;
-  color: var(--xl-text-muted);
+  color: var(--xl-on-surface-variant);
   font-size: 13px;
 }
 
-.auth-modal__close {
-  color: var(--xl-text-muted) !important;
-}
-
-.auth-modal__close:hover {
-  color: var(--xl-text) !important;
+.auth-modal__close,
+.auth-modal__visibility {
+  color: var(--xl-on-surface-variant) !important;
 }
 
 .auth-modal__fields {
@@ -50,65 +51,52 @@
   gap: 16px;
 }
 
-.auth-modal__field .MuiOutlinedInput-root {
-  color: var(--xl-text);
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: var(--xl-radius-sm);
-}
-
-.auth-modal__field .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(255, 255, 255, 0.1);
-}
-
-.auth-modal__field .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline {
-  border-color: rgba(37, 99, 235, 0.5);
-}
-
-.auth-modal__field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
-  border-color: var(--xl-blue);
-}
-
-.auth-modal__field .MuiInputLabel-root {
-  color: var(--xl-text-muted);
-}
-
-.auth-modal__field .MuiInputLabel-root.Mui-focused {
-  color: var(--xl-blue-bright);
-}
-
-.auth-modal__visibility {
-  color: var(--xl-text-muted) !important;
-}
-
 .auth-modal__error {
   padding: 8px 12px;
-  color: var(--xl-danger);
+  color: var(--xl-red-text);
   font-size: 13px;
-  background: rgba(248, 113, 113, 0.1);
-  border: 1px solid rgba(248, 113, 113, 0.2);
-  border-radius: 8px;
+  background: var(--xl-red-soft);
+  border-radius: 4px;
 }
 
 .auth-modal__submit {
-  margin-top: 8px !important;
+  margin-top: 4px !important;
   padding: 11px 16px !important;
-  border-radius: var(--xl-radius-sm) !important;
-  background: var(--xl-blue) !important;
+  border-radius: 4px !important;
+  background: var(--xl-red) !important;
+  box-shadow: none !important;
   color: #fff !important;
+  font-family: var(--xl-font-body) !important;
   font-size: 15px !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   text-transform: none !important;
 }
 
 .auth-modal__submit:hover {
-  background: #1d4ed8 !important;
+  background: var(--xl-red-hover) !important;
 }
 
 .auth-modal__submit.Mui-disabled {
-  color: var(--xl-text-muted) !important;
-  background: rgba(37, 99, 235, 0.4) !important;
+  opacity: 0.6;
 }
 
 .auth-modal__submit-spinner {
   color: #fff !important;
+}
+
+/* Shared MUI text-field look (auth modal and profile settings). */
+.auth-modal__field .MuiOutlinedInput-root,
+.user-settings__field .MuiOutlinedInput-root {
+  border-radius: 4px;
+  font-family: var(--xl-font-body);
+}
+
+.auth-modal__field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline,
+.user-settings__field .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline {
+  border-color: var(--xl-on-surface);
+}
+
+.auth-modal__field .MuiInputLabel-root.Mui-focused,
+.user-settings__field .MuiInputLabel-root.Mui-focused {
+  color: var(--xl-on-surface);
 }

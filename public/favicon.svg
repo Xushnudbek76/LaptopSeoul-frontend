@@ -1,14 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="X-Laptop">
-  <rect width="64" height="64" rx="16" fill="#0b1020"/>
-  <path d="M14 46 29 15h14L28 46H14Z" fill="url(#bolt)"/>
-  <path d="M33 15h14L34 38h-8L33 15Z" fill="#8b5cf6" opacity=".92"/>
-  <path d="M16 50h32l4 5H12l4-5Z" fill="#67e8f9"/>
-  <text x="41" y="43" fill="#fff" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="900" text-anchor="middle">XL</text>
-  <defs>
-    <linearGradient id="bolt" x1="14" x2="46" y1="46" y2="12" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4f46e5"/>
-      <stop offset=".55" stop-color="#8b5cf6"/>
-      <stop offset="1" stop-color="#22d3ee"/>
-    </linearGradient>
-  </defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="랩탑서울 LaptopSeoul">
+  <!-- Grid of 4 units per pixel at 16px, so every edge lands on a pixel. -->
+  <rect width="64" height="64" rx="14" fill="#E2231A"/>
+  <path fill="#fff" fill-rule="evenodd" d="M12 12h40v32H12ZM20 20v16h24V20Z"/>
+  <rect x="4" y="48" width="56" height="8" rx="2.8" fill="#fff"/>
 </svg>
